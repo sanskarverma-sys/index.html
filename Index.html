@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 — New Year. Locked In.</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Plus Jakarta Sans & Inter Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-deep: #0e051a;
+      --bg-royal: #2d0a4e;
+      --bg-plum: #160626;
+      --handle-cyan: #bae6fd;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background:
+        radial-gradient(circle at 22% 28%, rgba(88, 28, 135, 0.45) 0%, transparent 52%),
+        radial-gradient(circle at 75% 65%, rgba(76, 15, 117, 0.4) 0%, transparent 55%),
+        linear-gradient(135deg, #270b42 0%, #150526 48%, #2d0a4e 82%, #0e051a 100%);
+      background-attachment: fixed;
+      color: #ffffff;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+
+    /* Ambient Vignette Glow */
+    .ambient-vignette {
+      background: radial-gradient(ellipse at center, transparent 40%, rgba(7, 2, 14, 0.65) 100%);
+    }
+
+    /* Giant Display Numerals */
+    .hero-number {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-weight: 900;
+      letter-spacing: -0.045em;
+      line-height: 0.9;
+      user-select: none;
+    }
+
+    /* Gradient for active '27' matching the electric purple reference */
+    .gradient-27 {
+      background: linear-gradient(180deg, #b829f7 0%, #9318e8 52%, #7912ce 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 6px 26px rgba(168, 36, 243, 0.35));
+    }
+
+    /* Faded neighbor years '26' and '28' */
+    .ghost-year {
+      color: rgba(122, 92, 168, 0.28);
+      user-select: none;
+    }
+
+    /* Rolling Year Track Animation */
+    .year-track {
+      transition: transform 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .year-track.state-26 {
+      transform: translateY(33.3333%);
+    }
+
+    .year-track.state-27 {
+      transform: translateY(0%);
+    }
+
+    /* Vector Bounding Box around '27' */
+    .selection-box {
+      border: 1.5px solid rgba(224, 242, 254, 0.92);
+      box-shadow: 0 0 22px rgba(186, 230, 253, 0.22), inset 0 0 18px rgba(192, 38, 211, 0.15);
+      opacity: 0;
+      transform: scale(1.12);
+      transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.18, 1.25, 0.4, 1), box-shadow 0.35s ease;
+    }
+
+    .selection-box.locked {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .selection-box.pulse-snap {
+      animation: snapPulse 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes snapPulse {
+      0% {
+        transform: scale(1.09);
+        box-shadow: 0 0 0px rgba(186, 230, 253, 0);
+      }
+      45% {
+        transform: scale(0.985);
+        box-shadow: 0 0 38px rgba(186, 230, 253, 0.75), inset 0 0 28px rgba(192, 38, 211, 0.45);
+      }
+      100% {
+        transform: scale(1);
+        box-shadow: 0 0 22px rgba(186, 230, 253, 0.22), inset 0 0 18px rgba(192, 38, 211, 0.15);
+      }
+    }
+
+    /* 8 Resize Square Handles (#bae6fd) */
+    .resize-handle {
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      background-color: #bae6fd;
+      border: 1px solid #ffffff;
+      box-shadow: 0 0 8px rgba(186, 230, 253, 0.8);
+      border-radius: 1.5px;
+    }
+
+    .handle-tl { top: -6px; left: -6px; }
+    .handle-tc { top: -6px; left: 50%; transform: translateX(-50%); }
+    .handle-tr { top: -6px; right: -6px; }
+    .handle-ml { top: 50%; left: -6px; transform: translateY(-50%); }
+    .handle-mr { top: 50%; right: -6px; transform: translateY(-50%); }
+    .handle-bl { bottom: -6px; left: -6px; }
+    .handle-bc { bottom: -6px; left: 50%; transform: translateX(-50%); }
+    .handle-br { bottom: -6px; right: -6px; }
+
+    /* Animated Vector Cursor Arrow */
+    .vector-cursor {
+      position: absolute;
+      bottom: -36px;
+      right: -28px;
+      width: 36px;
+      height: 42px;
+      transform: translate(34px, 32px);
+      opacity: 0;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    .vector-cursor.arrived {
+      transform: translate(0px, 0px);
+      opacity: 1;
+    }
+
+    .vector-cursor.clicking {
+      animation: cursorClick 0.42s ease-out;
+    }
+
+    @keyframes cursorClick {
+      0% { transform: translate(0, 0) scale(1); }
+      40% { transform: translate(-3px, -3px) scale(0.86); }
+      100% { transform: translate(0, 0) scale(1); }
+    }
+
+    /* Multi-ray Starburst Lens Flares */
+    .starburst {
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.4) rotate(-15deg);
+      transition: opacity 0.55s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .starburst.active {
+      opacity: 1;
+      transform: scale(1) rotate(0deg);
+      animation: flareTwinkle 4.2s ease-in-out infinite alternate;
+    }
+
+    @keyframes flareTwinkle {
+      0% { transform: scale(0.92) rotate(-2deg); filter: brightness(0.95); }
+      50% { transform: scale(1.07) rotate(3deg); filter: brightness(1.2); }
+      100% { transform: scale(0.96) rotate(-1deg); filter: brightness(1); }
+    }
+
+    /* Glassmorphic Vault Card */
+    .vault-glass {
+      background: linear-gradient(160deg, rgba(31, 11, 56, 0.84) 0%, rgba(20, 6, 38, 0.9) 100%);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(192, 132, 252, 0.24);
+      box-shadow:
+        0 25px 60px -15px rgba(5, 1, 12, 0.85),
+        0 0 40px -10px rgba(168, 85, 247, 0.22),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #120520;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #4c1d95;
+      border-radius: 9999px;
+    }
+
+    /* Shimmering CTA Button */
+    .cta-lock-btn {
+      background: linear-gradient(135deg, #c026d3 0%, #9333ea 50%, #7e22ce 100%);
+      box-shadow: 0 10px 30px -6px rgba(192, 38, 211, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      transition: all 0.25s ease;
+    }
+    .cta-lock-btn:hover:not(:disabled) {
+      transform: translateY(-1.5px);
+      box-shadow: 0 16px 36px -6px rgba(192, 38, 211, 0.75), inset 0 1px 1px rgba(255, 255, 255, 0.5);
+      filter: brightness(1.07);
+    }
+    .cta-lock-btn:active:not(:disabled) {
+      transform: translateY(0px) scale(0.99);
+    }
+
+    /* ======================================================================
+       CINEMATIC STEP 3: FULL-STAGE "ROCK YOUR 2027!" FINALE ANIMATIONS
+       ====================================================================== */
+    .finale-backdrop {
+      background:
+        radial-gradient(circle at 50% 38%, rgba(147, 24, 232, 0.34) 0%, transparent 56%),
+        radial-gradient(circle at 20% 80%, rgba(192, 38, 211, 0.22) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(56, 189, 248, 0.18) 0%, transparent 48%),
+        rgba(10, 3, 20, 0.9);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .finale-stage-item {
+      opacity: 0;
+      transform: translateY(26px) scale(0.96);
+      transition:
+        opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .finale-stage-item.revealed {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Gentle floating shimmer on the personalized quote card */
+    .quote-shimmer-card {
+      background: linear-gradient(155deg, rgba(43, 13, 78, 0.78) 0%, rgba(19, 6, 36, 0.88) 100%);
+      border: 1px solid rgba(186, 230, 253, 0.28);
+      box-shadow:
+        0 24px 60px -15px rgba(4, 1, 10, 0.9),
+        0 0 42px -10px rgba(192, 38, 211, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      animation: gentleFloat 5.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes gentleFloat {
+      0% { transform: translateY(0px); }
+      100% { transform: translateY(-6px); }
+    }
+
+    /* Animated electric shimmer text for ROCK YOUR */
+    .rock-shimmer-text {
+      background: linear-gradient(90deg, #ffffff 0%, #f5d0fe 28%, #bae6fd 52%, #ffffff 78%, #f0abfc 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: textGleam 4s linear infinite;
+    }
+
+    @keyframes textGleam {
+      0% { background-position: 0% center; }
+      100% { background-position: 220% center; }
+    }
+
+    /* Finale 20[27] Vector Bounding Box Snap & Glow */
+    .finale-27-box {
+      border: 2px solid rgba(224, 242, 254, 0.95);
+      background: rgba(168, 36, 243, 0.12);
+      box-shadow: 0 0 34px rgba(186, 230, 253, 0.35), inset 0 0 24px rgba(192, 38, 211, 0.28);
+      transform: scale(0.84);
+      opacity: 0;
+      transition: transform 0.7s cubic-bezier(0.18, 1.3, 0.38, 1), opacity 0.5s ease;
+    }
+
+    .finale-27-box.locked {
+      transform: scale(1);
+      opacity: 1;
+      animation: finaleBoxPulse 3.2s ease-in-out 0.7s infinite alternate;
+    }
+
+    @keyframes finaleBoxPulse {
+      0% {
+        box-shadow: 0 0 26px rgba(186, 230, 253, 0.3), inset 0 0 18px rgba(192, 38, 211, 0.22);
+      }
+      100% {
+        box-shadow: 0 0 48px rgba(186, 230, 253, 0.62), 0 0 80px rgba(192, 38, 211, 0.38), inset 0 0 28px rgba(192, 38, 211, 0.36);
+      }
+    }
+  </style>
+</head>
+<body class="relative antialiased selection:bg-fuchsia-500 selection:text-white">
+
+  <!-- Full-Viewport Twinkling Bokeh Sparkle Canvas -->
+  <canvas id="bokehCanvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
+  <div class="fixed inset-0 ambient-vignette pointer-events-none z-0"></div>
+
+  <!-- Top Navigation / Brand & Replay Controls -->
+  <header class="relative z-20 max-w-7xl mx-auto px-5 sm:px-8 pt-5 pb-2 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 backdrop-blur-md">
+        <span class="w-2 h-2 rounded-full bg-fuchsia-400 animate-pulse"></span>
+        <span class="text-xs sm:text-sm font-bold tracking-wider uppercase text-white/90">2027 VAULT</span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2.5">
+      <button
+        id="replayHeroBtn"
+        type="button"
+        title="Replay 2026 → 2027 Lock-In Animation"
+        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-purple-200 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 transition"
+      >
+        <svg class="w-3.5 h-3.5 text-sky-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+        <span>Replay Lock-In</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Two-Column Content Grid -->
+  <main class="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 py-6 lg:py-10 min-h-[calc(100vh-88px)] flex items-center">
+    <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+
+      <!-- LEFT COLUMN: Signature 'Happy New Year. 20[27] New year. Locked in.' Animated Graphic -->
+      <section class="lg:col-span-6 flex flex-col justify-between py-4 sm:py-6 select-none">
+        <div class="max-w-xl mx-auto lg:mx-0 w-full">
+
+          <!-- Top Greeting: 'Happy New Year.' -->
+          <div class="mb-2 sm:mb-4 pl-1">
+            <p class="font-display font-extrabold text-2xl sm:text-3xl md:text-[34px] leading-[1.08] tracking-tight text-white">
+              Happy<br />New Year.
+            </p>
+          </div>
+
+          <!-- Centerpiece Giant Numerals: '20' + Rolling '26 / 27 / 28' Stack with Bounding Box -->
+          <div class="relative my-2 sm:my-4 flex items-center justify-start">
+
+            <!-- Left Static Crisp White '20' -->
+            <div class="relative flex items-center">
+              <span class="hero-number text-[104px] xs:text-[124px] sm:text-[156px] xl:text-[176px] text-white">
+                20
+              </span>
+
+              <!-- Glowing Multi-Ray Starburst Lens Flare at Bottom-Left Corner of '2' -->
+              <div
+                id="flareBottomLeft2"
+                class="starburst absolute -bottom-6 -left-7 sm:-bottom-8 sm:-left-9 w-24 h-24 sm:w-28 sm:h-28 z-30"
+              >
+                <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+                  <defs>
+                    <radialGradient id="flareCore1" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="1" />
+                      <stop offset="28%" stop-color="#F5D0FE" stop-opacity="0.75" />
+                      <stop offset="65%" stop-color="#C026D3" stop-opacity="0.18" />
+                      <stop offset="100%" stop-color="#C026D3" stop-opacity="0" />
+                    </radialGradient>
+                  </defs>
+                  <circle cx="60" cy="60" r="36" fill="url(#flareCore1)" />
+                  <line x1="8" y1="8" x2="112" y2="112" stroke="white" stroke-width="1.6" stroke-opacity="0.85" stroke-linecap="round" />
+                  <line x1="112" y1="8" x2="8" y2="112" stroke="white" stroke-width="1.6" stroke-opacity="0.85" stroke-linecap="round" />
+                  <line x1="60" y1="4" x2="60" y2="116" stroke="white" stroke-width="1.3" stroke-opacity="0.7" stroke-linecap="round" />
+                  <line x1="4" y1="60" x2="116" y2="60" stroke="white" stroke-width="1.3" stroke-opacity="0.7" stroke-linecap="round" />
+                  <line x1="25" y1="42" x2="95" y2="78" stroke="#f5d0fe" stroke-width="0.9" stroke-opacity="0.6" />
+                  <line x1="42" y1="95" x2="78" y2="25" stroke="#f5d0fe" stroke-width="0.9" stroke-opacity="0.6" />
+                  <circle cx="60" cy="60" r="5" fill="#FFFFFF" />
+                </svg>
+              </div>
+            </div>
+
+            <!-- Right Vertical Rolling Stack: '26' above, '27' active inside selection box, '28' below -->
+            <div class="relative ml-1 sm:ml-2">
+              <div
+                class="relative overflow-hidden py-[74px] sm:py-[104px] xl:py-[118px] px-3 sm:px-4"
+                style="mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.85) 16%, black 34%, black 66%, rgba(0,0,0,0.85) 84%, transparent 100%); -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.85) 16%, black 34%, black 66%, rgba(0,0,0,0.85) 84%, transparent 100%);"
+              >
+                <div id="yearTrack" class="year-track state-26 flex flex-col items-center">
+                  <!-- Top Faded Year: 26 -->
+                  <div class="h-[96px] xs:h-[114px] sm:h-[142px] xl:h-[160px] flex items-center justify-center">
+                    <span class="hero-number ghost-year text-[104px] xs:text-[124px] sm:text-[156px] xl:text-[176px]">
+                      26
+                    </span>
+                  </div>
+
+                  <!-- Center Active Year: 27 -->
+                  <div class="h-[96px] xs:h-[114px] sm:h-[142px] xl:h-[160px] flex items-center justify-center">
+                    <span class="hero-number gradient-27 text-[104px] xs:text-[124px] sm:text-[156px] xl:text-[176px]">
+                      27
+                    </span>
+                  </div>
+
+                  <!-- Bottom Faded Year: 28 -->
+                  <div class="h-[96px] xs:h-[114px] sm:h-[142px] xl:h-[160px] flex items-center justify-center">
+                    <span class="hero-number ghost-year text-[104px] xs:text-[124px] sm:text-[156px] xl:text-[176px]">
+                      28
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Crisp Cyan-White Vector Selection Bounding Box locked around '27' -->
+              <div
+                id="selectionBox"
+                class="selection-box absolute left-1.5 right-1.5 top-1/2 h-[104px] xs:h-[122px] sm:h-[150px] xl:h-[168px] pointer-events-none z-20"
+                style="margin-top: -52px;"
+              >
+                <span class="resize-handle handle-tl"></span>
+                <span class="resize-handle handle-tc"></span>
+                <span class="resize-handle handle-tr"></span>
+                <span class="resize-handle handle-ml"></span>
+                <span class="resize-handle handle-mr"></span>
+                <span class="resize-handle handle-bl"></span>
+                <span class="resize-handle handle-bc"></span>
+                <span class="resize-handle handle-br"></span>
+
+                <!-- Glowing Multi-Ray Starburst Lens Flare at Top-Left of '27' -->
+                <div
+                  id="flareTopLeft27"
+                  class="starburst absolute -top-9 left-2 sm:-top-12 sm:left-4 w-28 h-28 sm:w-36 sm:h-36 z-30"
+                >
+                  <svg viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+                    <defs>
+                      <radialGradient id="flareCore2" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="1" />
+                        <stop offset="25%" stop-color="#E0F2FE" stop-opacity="0.85" />
+                        <stop offset="55%" stop-color="#E879F9" stop-opacity="0.32" />
+                        <stop offset="100%" stop-color="#A855F7" stop-opacity="0" />
+                      </radialGradient>
+                    </defs>
+                    <circle cx="70" cy="70" r="44" fill="url(#flareCore2)" />
+                    <line x1="6" y1="6" x2="134" y2="134" stroke="white" stroke-width="2" stroke-opacity="0.95" stroke-linecap="round" />
+                    <line x1="134" y1="6" x2="6" y2="134" stroke="white" stroke-width="2" stroke-opacity="0.95" stroke-linecap="round" />
+                    <line x1="70" y1="2" x2="70" y2="138" stroke="white" stroke-width="1.5" stroke-opacity="0.8" stroke-linecap="round" />
+                    <line x1="2" y1="70" x2="138" y2="70" stroke="white" stroke-width="1.5" stroke-opacity="0.8" stroke-linecap="round" />
+                    <line x1="22" y1="48" x2="118" y2="92" stroke="#bae6fd" stroke-width="1.1" stroke-opacity="0.7" />
+                    <line x1="48" y1="118" x2="92" y2="22" stroke="#bae6fd" stroke-width="1.1" stroke-opacity="0.7" />
+                    <circle cx="70" cy="70" r="6.5" fill="#FFFFFF" />
+                  </svg>
+                </div>
+
+                <!-- Animated White / Blue-Outlined Vector Cursor Arrow clicking Bottom-Right Handle -->
+                <div id="vectorCursor" class="vector-cursor">
+                  <svg viewBox="0 0 36 42" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+                    <path
+                      d="M4.5 3.5L31.5 21.5L19.2 23.6L25.4 36.2L19.8 38.9L13.6 26.3L4.5 34.2V3.5Z"
+                      fill="#FFFFFF"
+                      stroke="#38BDF8"
+                      stroke-width="2.6"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Bold Headline: 'New year. Locked in.' -->
+          <div class="mt-2 sm:mt-4 pl-1">
+            <h1 class="font-display font-extrabold text-4xl sm:text-5xl xl:text-[54px] leading-[1.06] tracking-tight text-white">
+              New year.<br />Locked in.
+            </h1>
+            <p class="mt-4 text-sm sm:text-base text-purple-200/80 max-w-md leading-relaxed font-normal">
+              Drop your 2027 intention into the vault. Lock it in for a personalized message tailored to your goal and a final animated 2027 send-off.
+            </p>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: Interactive 2027 Resolution Drop-Box & Personalized Message Card -->
+      <section class="lg:col-span-6 w-full max-w-xl mx-auto">
+
+        <!-- STEP 1: RESOLUTION DROP-BOX FORM CARD -->
+        <div id="formVaultCard" class="vault-glass rounded-3xl p-6 sm:p-8 md:p-9 relative overflow-hidden transition-all duration-500">
+          <div class="absolute -top-20 -right-20 w-44 h-44 rounded-full bg-fuchsia-600/20 blur-3xl pointer-events-none"></div>
+
+          <div class="flex items-center justify-between gap-3 mb-6">
+            <div>
+              <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-sky-300">
+                <span class="w-2 h-2 rounded-sm bg-sky-300 inline-block"></span>
+                2027 Resolution Drop-Box
+              </span>
+              <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-1">
+                Lock in your 2027.
+              </h2>
+            </div>
+            <div class="px-3 py-1.5 rounded-xl bg-white/5 border border-sky-300/25 text-xs font-mono text-sky-200">
+              #2027
+            </div>
+          </div>
+
+          <!-- Form -->
+          <form id="resolutionForm" class="space-y-5" novalidate>
+            <!-- First Name Input -->
+            <div>
+              <label for="firstNameInput" class="block text-xs font-semibold uppercase tracking-wider text-purple-200/90 mb-1.5">
+                First Name <span class="text-fuchsia-400">*</span>
+              </label>
+              <input
+                id="firstNameInput"
+                type="text"
+                required
+                placeholder="e.g., Maya"
+                class="w-full px-4 py-3 rounded-xl bg-purple-950/60 border border-purple-300/20 text-white placeholder-purple-300/40 text-sm focus:outline-none focus:border-sky-300 focus:ring-2 focus:ring-sky-300/25 transition"
+              />
+            </div>
+
+            <!-- Focus Pillar Chips -->
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <label class="block text-xs font-semibold uppercase tracking-wider text-purple-200/90">
+                  Focus Pillar <span class="text-purple-300/50 font-normal normal-case">(Optional)</span>
+                </label>
+              </div>
+              <div id="pillarChipsContainer" class="flex flex-wrap gap-2">
+                <button type="button" data-pillar="Career & Craft" class="pillar-chip px-3.5 py-1.5 rounded-full text-xs font-semibold border border-purple-300/20 bg-purple-950/50 text-purple-200 hover:border-sky-300/60 hover:text-white transition">
+                  ⚡ Career &amp; Craft
+                </button>
+                <button type="button" data-pillar="Health & Energy" class="pillar-chip px-3.5 py-1.5 rounded-full text-xs font-semibold border border-purple-300/20 bg-purple-950/50 text-purple-200 hover:border-sky-300/60 hover:text-white transition">
+                  🏃 Health &amp; Energy
+                </button>
+                <button type="button" data-pillar="Creative Build" class="pillar-chip px-3.5 py-1.5 rounded-full text-xs font-semibold border border-purple-300/20 bg-purple-950/50 text-purple-200 hover:border-sky-300/60 hover:text-white transition">
+                  🎨 Creative Build
+                </button>
+                <button type="button" data-pillar="Mindset" class="pillar-chip px-3.5 py-1.5 rounded-full text-xs font-semibold border border-purple-300/20 bg-purple-950/50 text-purple-200 hover:border-sky-300/60 hover:text-white transition">
+                  🧠 Mindset
+                </button>
+                <button type="button" data-pillar="Relationships" class="pillar-chip px-3.5 py-1.5 rounded-full text-xs font-semibold border border-purple-300/20 bg-purple-950/50 text-purple-200 hover:border-sky-300/60 hover:text-white transition">
+                  💜 Relationships
+                </button>
+              </div>
+            </div>
+
+            <!-- Resolution Textarea -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="resolutionInput" class="block text-xs font-semibold uppercase tracking-wider text-purple-200/90">
+                  What are you locking in for 2027? <span class="text-fuchsia-400">*</span>
+                </label>
+                <button
+                  id="inspirePromptBtn"
+                  type="button"
+                  class="text-xs text-sky-300 hover:text-sky-200 font-medium transition"
+                >
+                  Need an example?
+                </button>
+              </div>
+              <textarea
+                id="resolutionInput"
+                rows="4"
+                required
+                placeholder="Write the one goal, habit, or leap you're committing to in 2027..."
+                class="w-full px-4 py-3 rounded-xl bg-purple-950/60 border border-purple-300/20 text-white placeholder-purple-300/40 text-sm leading-relaxed focus:outline-none focus:border-sky-300 focus:ring-2 focus:ring-sky-300/25 transition resize-none"
+              ></textarea>
+            </div>
+
+            <!-- Inline Validation Notice -->
+            <div id="formErrorBox" class="hidden px-4 py-2.5 rounded-xl bg-rose-500/15 border border-rose-400/40 text-rose-200 text-xs font-medium"></div>
+
+            <!-- Submit CTA Button -->
+            <button
+              id="submitLockBtn"
+              type="submit"
+              class="cta-lock-btn w-full py-4 px-6 rounded-2xl font-display font-extrabold text-base text-white flex items-center justify-center gap-2.5 disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              <span id="submitBtnLabel">Lock In My 2027 Resolution →</span>
+            </button>
+
+            <p class="text-[11px] text-center text-purple-300/60 leading-normal">
+              Instant personalized 2027 reflection &amp; animated finale send-off • Zero downloads or setup required.
+            </p>
+          </form>
+        </div>
+
+        <!-- STEP 2: PERSONALIZED MESSAGE CARD (Shown immediately after Lock-In) -->
+        <div id="messageCardContainer" class="hidden vault-glass rounded-3xl p-5 sm:p-7 relative overflow-hidden space-y-5">
+          <!-- Top Status Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-white/10">
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-400/20 border border-emerald-400/40 text-emerald-300">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </span>
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-300">2027 Resolution Locked In</span>
+            </div>
+
+            <span id="previewPillarTag" class="px-3 py-1 rounded-full bg-fuchsia-500/20 border border-fuchsia-400/30 text-fuchsia-200 text-[11px] font-semibold"></span>
+          </div>
+
+          <!-- Personalized Message Body -->
+          <div class="rounded-2xl bg-[#11041f] border border-purple-300/20 overflow-hidden shadow-2xl">
+            <div class="p-5 sm:p-6 bg-gradient-to-br from-[#23093d] via-[#150526] to-[#0d0418] relative">
+              <!-- Personalized Mini 20[27] Header Banner -->
+              <div class="rounded-2xl p-4 sm:p-5 mb-4 bg-gradient-to-br from-[#2e0b52] via-[#1a0630] to-[#11041d] border border-purple-400/25 relative overflow-hidden">
+                <div class="flex items-center justify-between">
+                  <span class="text-[10px] font-bold uppercase tracking-widest text-purple-200/80">2027 VAULT • PERSONAL NOTE</span>
+                  <span class="text-[10px] font-mono text-sky-300">LOCKED IN ✓</span>
+                </div>
+
+                <!-- Mini 20[27] Lockup -->
+                <div class="my-2.5 flex items-center gap-1">
+                  <span class="font-display font-black text-4xl sm:text-5xl text-white tracking-tight">20</span>
+                  <span class="relative inline-flex items-center px-2 py-0.5 border border-sky-200/90 bg-fuchsia-600/10">
+                    <span class="w-1.5 h-1.5 bg-sky-200 absolute -top-1 -left-1"></span>
+                    <span class="w-1.5 h-1.5 bg-sky-200 absolute -top-1 -right-1"></span>
+                    <span class="w-1.5 h-1.5 bg-sky-200 absolute -bottom-1 -left-1"></span>
+                    <span class="w-1.5 h-1.5 bg-sky-200 absolute -bottom-1 -right-1"></span>
+                    <span class="font-display font-black text-4xl sm:text-5xl gradient-27 tracking-tight">27</span>
+                  </span>
+                </div>
+
+                <p id="personalGreetingHeading" class="font-display font-extrabold text-lg sm:text-xl text-white leading-tight">
+                  Happy New Year, Friend.
+                </p>
+              </div>
+
+              <!-- User's Locked Resolution Callout -->
+              <div class="mb-4 px-4 py-3 rounded-xl bg-white/[0.04] border-l-2 border-sky-300">
+                <p class="text-[10px] uppercase tracking-wider font-bold text-sky-300 mb-1">Your 2027 Vault Entry</p>
+                <p id="previewUserResolution" class="text-xs sm:text-sm text-purple-100 italic leading-relaxed"></p>
+              </div>
+
+              <!-- Warm Personalized Reflection & Uplifting Week 1 Move -->
+              <div class="space-y-4 text-sm text-purple-100/95 leading-relaxed">
+                <p id="previewMessage"></p>
+
+                <!-- January Week 1 Lock-In Move Card -->
+                <div class="p-4 rounded-xl bg-fuchsia-950/50 border border-fuchsia-400/30">
+                  <div class="flex items-center gap-2 mb-1">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-fuchsia-300">⚡ January Week 1 Lock-In Move</span>
+                  </div>
+                  <p id="previewWeekOneMove" class="text-xs sm:text-sm text-white font-medium leading-relaxed"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Primary CTA to Launch Step 3 Animated Finale + Subtle Copy & Start Over Controls -->
+          <div class="space-y-3 pt-1">
+            <button
+              id="launchFinaleBtn"
+              type="button"
+              class="cta-lock-btn w-full py-4 px-6 rounded-2xl font-display font-extrabold text-base text-white flex items-center justify-center gap-2"
+            >
+              <span>Launch My 2027 Finale ✨ →</span>
+            </button>
+
+            <div class="flex items-center justify-between gap-3 px-1">
+              <button
+                id="copyCardBtn"
+                type="button"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-purple-100 hover:text-white transition"
+              >
+                <svg class="w-3.5 h-3.5 text-sky-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+                <span id="copyCardBtnText">Copy Note</span>
+              </button>
+
+              <button
+                id="startOverFromCardBtn"
+                type="button"
+                class="text-xs font-semibold text-purple-300/80 hover:text-white underline underline-offset-4 transition py-2 px-2"
+              >
+                Start Over
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <!-- STEP 3: FULL-STAGE CINEMATIC ANIMATED QUOTE & "ROCK YOUR 2027!" FINALE OVERLAY -->
+  <div
+    id="finaleScreenModal"
+    class="fixed inset-0 z-40 hidden finale-backdrop overflow-y-auto"
+    role="dialog"
+    aria-modal="true"
+    aria-label="2027 Animated Finale"
+  >
+    <div class="min-h-screen w-full flex flex-col items-center justify-between px-5 sm:px-8 py-8 sm:py-10 relative z-10">
+
+      <!-- Top Subtle Eyebrow Stage 1 -->
+      <div id="finaleStageEyebrow" class="finale-stage-item pt-2 text-center">
+        <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-sky-300/35 backdrop-blur-md text-xs sm:text-sm font-extrabold tracking-widest uppercase text-sky-200 shadow-lg">
+          <span class="w-2 h-2 rounded-full bg-fuchsia-400 animate-ping"></span>
+          <span id="finaleEyebrowText">LOCKED IN FOR MAYA • #2027</span>
+        </span>
+      </div>
+
+      <!-- Centerpiece Choreographed Quote + Grand "ROCK YOUR 20[27]!" Display -->
+      <div class="my-auto py-8 w-full max-w-3xl mx-auto flex flex-col items-center text-center space-y-8 sm:space-y-10">
+
+        <!-- Stage 2: Tailored Motivational Quote Frame -->
+        <div id="finaleStageQuote" class="finale-stage-item w-full max-w-2xl">
+          <div class="quote-shimmer-card rounded-3xl px-6 py-7 sm:px-10 sm:py-9 relative">
+            <div class="inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-fuchsia-500/20 border border-sky-300/30 text-sky-200 font-display font-black text-2xl mb-3 select-none">
+              “
+            </div>
+            <blockquote
+              id="finaleMotivationalQuote"
+              class="font-display font-extrabold text-xl sm:text-2xl md:text-3xl text-white leading-snug tracking-tight"
+            >
+              “Clarity of target. Courage in execution.”
+            </blockquote>
+            <p id="finalePillarSubtle" class="mt-3 text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] text-purple-300/80">
+              2027 PERSONAL MANTRA
+            </p>
+          </div>
+        </div>
+
+        <!-- Stage 3: Giant High-Energy Animated "ROCK YOUR 20[27]!" Typography Reveal -->
+        <div id="finaleStageHeadline" class="finale-stage-item flex flex-col items-center select-none">
+          <span class="font-display font-black text-3xl sm:text-5xl md:text-6xl tracking-tight uppercase rock-shimmer-text leading-none mb-3 sm:mb-4">
+            ROCK YOUR
+          </span>
+
+          <!-- Vector-Framed Giant 20[27]! Lockup with 8 Cyan Resize Handles & Starburst Flares -->
+          <div class="relative inline-flex items-center justify-center mt-1">
+            <span class="hero-number text-7xl xs:text-8xl sm:text-9xl md:text-[138px] text-white mr-2 sm:mr-3">
+              20
+            </span>
+
+            <div id="finale27Box" class="finale-27-box relative inline-flex items-center justify-center px-3 sm:px-5 py-1 sm:py-2">
+              <span class="resize-handle handle-tl"></span>
+              <span class="resize-handle handle-tc"></span>
+              <span class="resize-handle handle-tr"></span>
+              <span class="resize-handle handle-ml"></span>
+              <span class="resize-handle handle-mr"></span>
+              <span class="resize-handle handle-bl"></span>
+              <span class="resize-handle handle-bc"></span>
+              <span class="resize-handle handle-br"></span>
+
+              <!-- Starburst Flare Top-Left of Finale 27 -->
+              <div id="finaleFlareTopLeft" class="starburst absolute -top-9 -left-8 sm:-top-11 sm:-left-10 w-24 h-24 sm:w-32 sm:h-32 z-30">
+                <svg viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+                  <defs>
+                    <radialGradient id="finaleFlareGrad1" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="1" />
+                      <stop offset="28%" stop-color="#E0F2FE" stop-opacity="0.85" />
+                      <stop offset="60%" stop-color="#E879F9" stop-opacity="0.32" />
+                      <stop offset="100%" stop-color="#A855F7" stop-opacity="0" />
+                    </radialGradient>
+                  </defs>
+                  <circle cx="70" cy="70" r="44" fill="url(#finaleFlareGrad1)" />
+                  <line x1="8" y1="8" x2="132" y2="132" stroke="white" stroke-width="2" stroke-opacity="0.95" stroke-linecap="round" />
+                  <line x1="132" y1="8" x2="8" y2="132" stroke="white" stroke-width="2" stroke-opacity="0.95" stroke-linecap="round" />
+                  <line x1="70" y1="3" x2="70" y2="137" stroke="white" stroke-width="1.5" stroke-opacity="0.8" stroke-linecap="round" />
+                  <line x1="3" y1="70" x2="137" y2="70" stroke="white" stroke-width="1.5" stroke-opacity="0.8" stroke-linecap="round" />
+                  <circle cx="70" cy="70" r="6" fill="#FFFFFF" />
+                </svg>
+              </div>
+
+              <!-- Starburst Flare Bottom-Right of Finale 27 -->
+              <div id="finaleFlareBottomRight" class="starburst absolute -bottom-9 -right-8 sm:-bottom-11 sm:-right-10 w-24 h-24 sm:w-28 sm:h-28 z-30">
+                <svg viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+                  <defs>
+                    <radialGradient id="finaleFlareGrad2" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="1" />
+                      <stop offset="30%" stop-color="#F5D0FE" stop-opacity="0.8" />
+                      <stop offset="68%" stop-color="#38BDF8" stop-opacity="0.25" />
+                      <stop offset="100%" stop-color="#C026D3" stop-opacity="0" />
+                    </radialGradient>
+                  </defs>
+                  <circle cx="60" cy="60" r="38" fill="url(#finaleFlareGrad2)" />
+                  <line x1="10" y1="10" x2="110" y2="110" stroke="white" stroke-width="1.8" stroke-opacity="0.9" stroke-linecap="round" />
+                  <line x1="110" y1="10" x2="10" y2="110" stroke="white" stroke-width="1.8" stroke-opacity="0.9" stroke-linecap="round" />
+                  <line x1="60" y1="5" x2="60" y2="115" stroke="white" stroke-width="1.4" stroke-opacity="0.75" stroke-linecap="round" />
+                  <line x1="5" y1="60" x2="115" y2="60" stroke="white" stroke-width="1.4" stroke-opacity="0.75" stroke-linecap="round" />
+                  <circle cx="60" cy="60" r="5" fill="#FFFFFF" />
+                </svg>
+              </div>
+
+              <span class="hero-number gradient-27 text-7xl xs:text-8xl sm:text-9xl md:text-[138px]">
+                27!
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stage 4: Warm Personalized Sign-Off Line -->
+        <p id="finaleStageSignoff" class="finale-stage-item text-sm sm:text-lg text-purple-100/90 font-medium max-w-lg leading-relaxed">
+          Here’s to an unforgettable year ahead, Maya.
+        </p>
+      </div>
+
+      <!-- Bottom Finale Controls -->
+      <div id="finaleStageControls" class="finale-stage-item w-full max-w-xl mx-auto flex flex-wrap items-center justify-center gap-3 pb-2">
+        <button
+          id="replayFinaleBtn"
+          type="button"
+          class="cta-lock-btn px-5 py-3 rounded-xl text-xs sm:text-sm font-extrabold text-white inline-flex items-center gap-2"
+        >
+          <span>Replay Animation ✨</span>
+        </button>
+
+        <button
+          id="backToMessageBtn"
+          type="button"
+          class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs sm:text-sm font-semibold text-white transition"
+        >
+          ← Back to My Message
+        </button>
+
+        <button
+          id="lockAnotherFromFinaleBtn"
+          type="button"
+          class="px-5 py-3 rounded-xl bg-purple-900/50 hover:bg-purple-800/70 border border-purple-300/25 text-xs sm:text-sm font-semibold text-purple-100 hover:text-white transition"
+        >
+          Lock In Another Resolution
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div
+    id="toastBanner"
+    class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-2xl bg-[#1f0938] border border-sky-300/40 text-white text-xs font-semibold shadow-2xl max-w-sm"
+  >
+    <span id="toastMessage">Copied!</span>
+  </div>
+
+  <script>
+    // ============================================================================
+    // 1. TWINKLING CORNER BOKEH & CELEBRATION SPARKLE CANVAS
+    // ============================================================================
+    const canvas = document.getElementById('bokehCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let burstParticles = [];
+
+    function initBokehParticles() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      particles = [];
+
+      const count = Math.min(150, Math.max(85, Math.floor((canvas.width * canvas.height) / 11000)));
+
+      for (let i = 0; i < count; i++) {
+        const isTopRight = i % 2 === 0;
+        let x, y, colorPool;
+
+        if (isTopRight) {
+          const spreadX = Math.pow(Math.random(), 1.85) * (canvas.width * 0.44);
+          const spreadY = Math.pow(Math.random(), 1.85) * (canvas.height * 0.36);
+          x = canvas.width - spreadX;
+          y = spreadY;
+          colorPool = [
+            '255, 255, 255',
+            '186, 230, 253',
+            '125, 211, 252',
+            '224, 242, 254'
+          ];
+        } else {
+          const spreadX = Math.pow(Math.random(), 1.85) * (canvas.width * 0.42);
+          const spreadY = Math.pow(Math.random(), 1.85) * (canvas.height * 0.38);
+          x = spreadX;
+          y = canvas.height - spreadY;
+          colorPool = [
+            '255, 255, 255',
+            '245, 208, 254',
+            '232, 121, 249',
+            '216, 180, 254'
+          ];
+        }
+
+        const radius = Math.random() < 0.82 ? Math.random() * 2.3 + 0.8 : Math.random() * 4.5 + 2.4;
+        particles.push({
+          x,
+          y,
+          radius,
+          rgb: colorPool[Math.floor(Math.random() * colorPool.length)],
+          baseAlpha: Math.random() * 0.65 + 0.2,
+          phase: Math.random() * Math.PI * 2,
+          twinkleSpeed: Math.random() * 0.025 + 0.008,
+          driftX: (Math.random() - 0.5) * 0.12,
+          driftY: (Math.random() - 0.5) * 0.12,
+          blur: radius > 3.2
+        });
+      }
+    }
+
+    function triggerCelebrationSparkles(originX, originY) {
+      const colors = ['255, 255, 255', '186, 230, 253', '232, 121, 249', '192, 38, 211'];
+      for (let i = 0; i < 58; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 6 + 1.6;
+        burstParticles.push({
+          x: originX,
+          y: originY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.2,
+          radius: Math.random() * 3.2 + 1.2,
+          rgb: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 1,
+          decay: Math.random() * 0.016 + 0.012
+        });
+      }
+    }
+
+    function renderBokehLoop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.phase += p.twinkleSpeed;
+        p.x += p.driftX;
+        p.y += p.driftY;
+
+        const alpha = Math.max(0.06, Math.min(1, p.baseAlpha + Math.sin(p.phase) * 0.3));
+
+        if (p.blur) {
+          const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius * 2.2);
+          grad.addColorStop(0, `rgba(${p.rgb}, ${alpha})`);
+          grad.addColorStop(0.5, `rgba(${p.rgb}, ${alpha * 0.45})`);
+          grad.addColorStop(1, `rgba(${p.rgb}, 0)`);
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius * 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = `rgba(${p.rgb}, ${alpha})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      for (let i = burstParticles.length - 1; i >= 0; i--) {
+        const b = burstParticles[i];
+        b.x += b.vx;
+        b.y += b.vy;
+        b.vy += 0.06;
+        b.vx *= 0.985;
+        b.alpha -= b.decay;
+
+        if (b.alpha <= 0) {
+          burstParticles.splice(i, 1);
+          continue;
+        }
+
+        ctx.fillStyle = `rgba(${b.rgb}, ${b.alpha})`;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      requestAnimationFrame(renderBokehLoop);
+    }
+
+    // ============================================================================
+    // 2. HERO '2026 -> 2027' ROLLING LOCK-IN ANIMATION
+    // ============================================================================
+    const yearTrack = document.getElementById('yearTrack');
+    const selectionBox = document.getElementById('selectionBox');
+    const vectorCursor = document.getElementById('vectorCursor');
+    const flareBottomLeft2 = document.getElementById('flareBottomLeft2');
+    const flareTopLeft27 = document.getElementById('flareTopLeft27');
+    const replayHeroBtn = document.getElementById('replayHeroBtn');
+
+    function syncSelectionBoxOffset() {
+      const boxHeight = selectionBox.offsetHeight;
+      selectionBox.style.marginTop = `-${Math.round(boxHeight / 2)}px`;
+    }
+
+    window.addEventListener('resize', () => {
+      initBokehParticles();
+      syncSelectionBoxOffset();
+    });
+
+    let animTimers = [];
+    function clearAnimTimers() {
+      animTimers.forEach(t => clearTimeout(t));
+      animTimers = [];
+    }
+
+    function playHeroLockAnimation(withSparkleBurst = false) {
+      clearAnimTimers();
+      syncSelectionBoxOffset();
+
+      yearTrack.style.transition = 'none';
+      yearTrack.classList.remove('state-27');
+      yearTrack.classList.add('state-26');
+
+      selectionBox.classList.remove('locked', 'pulse-snap');
+      vectorCursor.classList.remove('arrived', 'clicking');
+      flareBottomLeft2.classList.remove('active');
+      flareTopLeft27.classList.remove('active');
+
+      void yearTrack.offsetWidth;
+      yearTrack.style.transition = 'transform 1.05s cubic-bezier(0.22, 1, 0.36, 1)';
+
+      animTimers.push(setTimeout(() => {
+        yearTrack.classList.remove('state-26');
+        yearTrack.classList.add('state-27');
+      }, 160));
+
+      animTimers.push(setTimeout(() => {
+        selectionBox.classList.add('locked');
+        vectorCursor.classList.add('arrived');
+      }, 880));
+
+      animTimers.push(setTimeout(() => {
+        vectorCursor.classList.add('clicking');
+        selectionBox.classList.add('pulse-snap');
+        flareBottomLeft2.classList.add('active');
+        flareTopLeft27.classList.add('active');
+
+        if (withSparkleBurst) {
+          const rect = selectionBox.getBoundingClientRect();
+          triggerCelebrationSparkles(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        }
+      }, 1320));
+    }
+
+    replayHeroBtn.addEventListener('click', () => {
+      playHeroLockAnimation(true);
+    });
+
+    // ============================================================================
+    // 3. CLIPBOARD & TOAST HELPERS
+    // ============================================================================
+    function copyTextToClipboard(text) {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        return true;
+      } catch (err) {
+        document.body.removeChild(temp);
+        return false;
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastBanner');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3200);
+    }
+
+    // ============================================================================
+    // 4. INTERACTIVE FORM PILLARS & EXAMPLE PROMPTS
+    // ============================================================================
+    let selectedPillar = 'General 2027 Focus';
+    const pillarButtons = document.querySelectorAll('.pillar-chip');
+
+    pillarButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const val = btn.getAttribute('data-pillar');
+        if (selectedPillar === val) {
+          selectedPillar = 'General 2027 Focus';
+          btn.classList.remove('border-sky-300', 'bg-fuchsia-600/30', 'text-white');
+          btn.classList.add('border-purple-300/20', 'bg-purple-950/50', 'text-purple-200');
+        } else {
+          selectedPillar = val;
+          pillarButtons.forEach(b => {
+            b.classList.remove('border-sky-300', 'bg-fuchsia-600/30', 'text-white');
+            b.classList.add('border-purple-300/20', 'bg-purple-950/50', 'text-purple-200');
+          });
+          btn.classList.remove('border-purple-300/20', 'bg-purple-950/50', 'text-purple-200');
+          btn.classList.add('border-sky-300', 'bg-fuchsia-600/30', 'text-white');
+        }
+      });
+    });
+
+    const sampleResolutions = [
+      "Lead a flagship project with calm clarity and mentor one junior teammate throughout 2027.",
+      "Train consistently 4 days a week and complete my first half-marathon in autumn 2027.",
+      "Build and ship one thoughtful creative side project every quarter in 2027.",
+      "Protect 45 distraction-free minutes every morning for focused learning and deep work.",
+      "Log off on time and host a monthly dinner for the people who matter most."
+    ];
+    let sampleIdx = 0;
+
+    document.getElementById('inspirePromptBtn').addEventListener('click', () => {
+      const textarea = document.getElementById('resolutionInput');
+      textarea.value = sampleResolutions[sampleIdx % sampleResolutions.length];
+      sampleIdx++;
+      textarea.focus();
+    });
+
+    // ============================================================================
+    // 5. PERSONALIZED 2027 ENGINE (GEMINI AI + SMART ZERO-SERVER LOCAL ENGINE)
+    // ============================================================================
+    const apiKey = "";
+
+    async function fetchWithExponentialBackoff(url, options, maxRetries = 2) {
+      let delay = 800;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const response = await fetch(url, options);
+          if (response.ok) {
+            return await response.json();
+          }
+          if (attempt === maxRetries) {
+            throw new Error(`API status ${response.status}`);
+          }
+        } catch (err) {
+          if (attempt === maxRetries) throw err;
+        }
+        await new Promise(res => setTimeout(res, delay));
+        delay *= 2;
+      }
+    }
+
+    function buildSmartLocal2027Plan(name, pillar, resolution) {
+      const cleanRes = resolution.replace(/\s+/g, ' ').trim();
+      const shortSnippet = cleanRes.length > 72 ? cleanRes.slice(0, 69).trim() + '...' : cleanRes;
+      const lower = `${pillar} ${cleanRes}`.toLowerCase();
+
+      let hash = 0;
+      for (let i = 0; i < cleanRes.length; i++) {
+        hash = ((hash << 5) - hash + cleanRes.charCodeAt(i)) | 0;
+      }
+      const pick = (arr) => arr[Math.abs(hash) % arr.length];
+
+      if (/(run|marathon|gym|workout|train|fitness|health|sleep|walk|steps|lunch|weight|diet|energy|yoga|strength|sport|swim|cycle)/.test(lower)) {
+        return {
+          personalizedMessage: `${name}, locking in "${shortSnippet}" turns your well-being into the foundation that powers everything else in 2027. Sustainable energy isn't built in a single heroic week—it compounds quietly every time you show up for yourself on an ordinary day.`,
+          weekOneMove: `Pick your easiest, lowest-friction starting rep for this first week of January and treat it like an unbreakable 20-minute promise to yourself.`,
+          motivationalQuote: pick([
+            "Discipline builds the energy your biggest ambitions demand.",
+            "Small daily reps outlast loud intentions—own your rhythm.",
+            "Protect your energy first, and watch every part of 2027 rise.",
+            "Strong habits, steady stride, unstoppable year ahead."
+          ])
+        };
+      }
+
+      if (/(launch|rollout|mentor|certif|talk|studio|business|client|career|promot|job|lead|startup|revenue|sales|project|team|skill|manage)/.test(lower)) {
+        return {
+          personalizedMessage: `${name}, committing to "${shortSnippet}" draws a clear line between wishing for growth and stepping up to lead your 2027. The biggest breakthroughs belong to people who pick a meaningful target and move it forward one decisive week at a time.`,
+          weekOneMove: `Take 15 quiet minutes this week to define what "Step 1 Done" looks like for "${shortSnippet}" so you build immediate January momentum.`,
+          motivationalQuote: pick([
+            "Clarity of target. Courage in execution. The year is yours.",
+            "Build with conviction—let your consistency speak louder than plans.",
+            "Momentum favors the ones who decide and start.",
+            "High standards, bold moves, remarkable outcomes."
+          ])
+        };
+      }
+
+      if (/(write|essay|book|paint|design|music|create|art|video|film|code|app|publish|podcast|architecture|build|craft|draw|photo)/.test(lower)) {
+        return {
+          personalizedMessage: `${name}, anchoring your 2027 around "${shortSnippet}" means choosing deliberate creation over everyday noise. Your best ideas won't arrive while waiting for perfection—they show up the moment you begin making.`,
+          weekOneMove: `Open a blank page or workspace this week and spend 20 uninterrupted minutes creating a rough first draft or tiny first piece—zero pressure for perfection.`,
+          motivationalQuote: pick([
+            "Shipped progress beats imagined perfection every single time.",
+            "Create before the noise of the world asks for your attention.",
+            "Deep craft compounds in quiet, consistent moments.",
+            "Make what matters—one bold session at a time."
+          ])
+        };
+      }
+
+      if (/(friend|family|dinner|parent|partner|love|relationship|log off|evening|call|host|community|listen|present|kids|travel|home)/.test(lower)) {
+        return {
+          personalizedMessage: `${name}, centering 2027 on "${shortSnippet}" protects what makes an ambitious year genuinely rich and memorable. Showing up wholeheartedly for the people and moments you care about brings sharper joy to everything you do.`,
+          weekOneMove: `Send one quick message or pick one date this week to put your very first moment for "${shortSnippet}" into motion right away.`,
+          motivationalQuote: pick([
+            "Be deeply present where your feet are—that is where life happens.",
+            "Protect the people and moments that make the whole climb worth it.",
+            "Intentional presence turns ordinary days into lifelong memories.",
+            "Lead with warmth, live with intention, cherish the year."
+          ])
+        };
+      }
+
+      if (/(save|invest|money|finance|debt|budget|wealth|house|fund|net worth)/.test(lower)) {
+        return {
+          personalizedMessage: `${name}, putting "${shortSnippet}" on record for 2027 gives your future self real freedom and peace of mind. Calm, steady financial intention beats last-minute stress every single month of the year.`,
+          weekOneMove: `Take 15 calm minutes this week to map out your simple monthly target for January so your 2027 plan runs smoothly from week one.`,
+          motivationalQuote: pick([
+            "Smart choices today buy the freedom of tomorrow.",
+            "Patience, clarity, and steady discipline build lasting peace.",
+            "Every intentional decision compounds in your favor."
+          ])
+        };
+      }
+
+      if (/(morning|focus|deep-focus|chat|mindset|peace|meditat|read|learn|study|language|calm|habit|boundary|gratitude|journal)/.test(lower)) {
+        return {
+          personalizedMessage: `${name}, choosing "${shortSnippet}" reclaims your highest-leverage superpower in 2027: a clear, focused mind. When you protect your attention and inner calm, your sharpest thinking and best days follow naturally.`,
+          weekOneMove: `Carve out just 15 distraction-free minutes tomorrow to practice your first rep of "${shortSnippet}" and feel the shift immediately.`,
+          motivationalQuote: pick([
+            "Guard your focus, and your best year unfolds naturally.",
+            "Where your undivided attention goes, your 2027 grows.",
+            "Calm mind, sharp focus, unstoppable forward motion.",
+            "Less noise. Deeper purpose. Brighter days."
+          ])
+        };
+      }
+
+      return {
+        personalizedMessage: `${name}, locking in "${shortSnippet}" sets an unmistakable standard for your 2027. Putting your intention into words transforms a New Year wish into an active commitment you can carry with pride all year long.`,
+        weekOneMove: `Choose one small, unmistakable 15-minute action toward "${shortSnippet}" this first week of January so you start 2027 already in motion.`,
+        motivationalQuote: pick([
+          "Keep the promise you made to yourself—one bold day at a time.",
+          "Direction over speed. Steady conviction changes everything.",
+          "Quiet focus turns a locked-in vision into an unforgettable year.",
+          "Own your path, trust your pace, and make 2027 count."
+        ])
+      };
+    }
+
+    async function generatePersonalized2027Plan(name, pillar, resolution) {
+      if (!apiKey) {
+        return buildSmartLocal2027Plan(name, pillar, resolution);
+      }
+
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const systemPrompt = `You are the voice of "2027 — New year. Locked in.", an energizing, warm, sharp, modern New Year vault coach.
+Craft a deeply personalized, uplifting, high-conviction 2027 response tailored directly to the user's exact resolution, first name, and focus pillar.
+Avoid generic clichés and never suggest complicated technical setups. Reference concrete details from their goal so it feels unmistakably written just for them.`;
+
+      const userPrompt = `User First Name: ${name}
+Focus Pillar: ${pillar}
+2027 Resolution: "${resolution}"
+
+Return a JSON object with:
+1. "personalizedMessage": A warm, energizing, specific 2-3 sentence motivational reflection addressing ${name} by First Name and referencing concrete details of their exact resolution.
+2. "weekOneMove": One uplifting, low-pressure, concrete "January Week 1 Lock-In Move" (1-2 sentences) they can easily do in 15-20 minutes without stress to build immediate momentum.
+3. "motivationalQuote": A powerful, memorable 8-14 word motivational quote tailored specifically to the spirit of their resolution (no surrounding quotation marks).`;
+
+      const payload = {
+        contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              personalizedMessage: { type: "STRING" },
+              weekOneMove: { type: "STRING" },
+              motivationalQuote: { type: "STRING" }
+            },
+            required: ["personalizedMessage", "weekOneMove", "motivationalQuote"],
+            propertyOrdering: ["personalizedMessage", "weekOneMove", "motivationalQuote"]
+          }
+        }
+      };
+
+      try {
+        const result = await fetchWithExponentialBackoff(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const rawJson = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawJson) throw new Error('Empty Gemini response');
+        const parsed = JSON.parse(rawJson);
+        if (!parsed.personalizedMessage || !parsed.motivationalQuote || !parsed.weekOneMove) {
+          throw new Error('Incomplete fields');
+        }
+        return parsed;
+      } catch (err) {
+        return buildSmartLocal2027Plan(name, pillar, resolution);
+      }
+    }
+
+    // ============================================================================
+    // 6. STEP 2 PERSONALIZED CARD & STEP 3 CINEMATIC "ROCK YOUR 2027!" FINALE
+    // ============================================================================
+    const resolutionForm = document.getElementById('resolutionForm');
+    const formErrorBox = document.getElementById('formErrorBox');
+    const submitLockBtn = document.getElementById('submitLockBtn');
+    const submitBtnLabel = document.getElementById('submitBtnLabel');
+
+    const formVaultCard = document.getElementById('formVaultCard');
+    const messageCardContainer = document.getElementById('messageCardContainer');
+    const finaleScreenModal = document.getElementById('finaleScreenModal');
+
+    const finaleStageEyebrow = document.getElementById('finaleStageEyebrow');
+    const finaleStageQuote = document.getElementById('finaleStageQuote');
+    const finaleStageHeadline = document.getElementById('finaleStageHeadline');
+    const finaleStageSignoff = document.getElementById('finaleStageSignoff');
+    const finaleStageControls = document.getElementById('finaleStageControls');
+    const finale27Box = document.getElementById('finale27Box');
+    const finaleFlareTopLeft = document.getElementById('finaleFlareTopLeft');
+    const finaleFlareBottomRight = document.getElementById('finaleFlareBottomRight');
+
+    let activeVaultSession = null;
+    let latestGeneratedCardCopy = '';
+    let finaleTimers = [];
+    let finaleFireworkInterval = null;
+
+    function clearFinaleAnimationState() {
+      finaleTimers.forEach(t => clearTimeout(t));
+      finaleTimers = [];
+      if (finaleFireworkInterval) {
+        clearInterval(finaleFireworkInterval);
+        finaleFireworkInterval = null;
+      }
+    }
+
+    function playFinaleChoreography() {
+      clearFinaleAnimationState();
+
+      [
+        finaleStageEyebrow,
+        finaleStageQuote,
+        finaleStageHeadline,
+        finaleStageSignoff,
+        finaleStageControls
+      ].forEach(el => el.classList.remove('revealed'));
+
+      finale27Box.classList.remove('locked');
+      finaleFlareTopLeft.classList.remove('active');
+      finaleFlareBottomRight.classList.remove('active');
+
+      // Stage 1: Personalized Eyebrow fades & slides in
+      finaleTimers.push(setTimeout(() => {
+        finaleStageEyebrow.classList.add('revealed');
+      }, 120));
+
+      // Stage 2: Tailored Motivational Quote card floats in
+      finaleTimers.push(setTimeout(() => {
+        finaleStageQuote.classList.add('revealed');
+        triggerCelebrationSparkles(window.innerWidth * 0.5, window.innerHeight * 0.34);
+      }, 520));
+
+      // Stage 3: Giant "ROCK YOUR 20[27]!" slams & locks in with flares + fireworks
+      finaleTimers.push(setTimeout(() => {
+        finaleStageHeadline.classList.add('revealed');
+        finale27Box.classList.add('locked');
+        finaleFlareTopLeft.classList.add('active');
+        finaleFlareBottomRight.classList.add('active');
+
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        triggerCelebrationSparkles(w * 0.5, h * 0.56);
+        setTimeout(() => triggerCelebrationSparkles(w * 0.28, h * 0.42), 180);
+        setTimeout(() => triggerCelebrationSparkles(w * 0.72, h * 0.44), 340);
+      }, 1150));
+
+      // Stage 4: Warm sign-off & action buttons reveal
+      finaleTimers.push(setTimeout(() => {
+        finaleStageSignoff.classList.add('revealed');
+        finaleStageControls.classList.add('revealed');
+      }, 1680));
+
+      // Ongoing celebratory ambient bursts while finale screen stays open
+      finaleFireworkInterval = setInterval(() => {
+        if (finaleScreenModal.classList.contains('hidden')) return;
+        const rx = window.innerWidth * (0.18 + Math.random() * 0.64);
+        const ry = window.innerHeight * (0.2 + Math.random() * 0.55);
+        triggerCelebrationSparkles(rx, ry);
+      }, 2600);
+    }
+
+    function openFinaleScreen() {
+      if (!activeVaultSession) return;
+
+      const cleanQuote = activeVaultSession.motivationalQuote
+        .replace(/^[“"']+|[”"']+$/g, '')
+        .trim();
+
+      document.getElementById('finaleEyebrowText').textContent =
+        `LOCKED IN FOR ${activeVaultSession.name.toUpperCase()} • #2027`;
+      document.getElementById('finaleMotivationalQuote').textContent = `“${cleanQuote}”`;
+      document.getElementById('finalePillarSubtle').textContent =
+        `${activeVaultSession.pillar.toUpperCase()} • 2027 MOTIVATION`;
+      document.getElementById('finaleStageSignoff').textContent =
+        `Here’s to an unforgettable year ahead, ${activeVaultSession.name}.`;
+
+      canvas.classList.remove('z-0');
+      canvas.classList.add('z-50');
+
+      finaleScreenModal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+
+      playFinaleChoreography();
+    }
+
+    function closeFinaleScreen() {
+      clearFinaleAnimationState();
+      finaleScreenModal.classList.add('hidden');
+      document.body.style.overflow = '';
+
+      canvas.classList.remove('z-50');
+      canvas.classList.add('z-0');
+    }
+
+    function resetToDropBoxForm() {
+      closeFinaleScreen();
+      activeVaultSession = null;
+      document.getElementById('resolutionInput').value = '';
+      messageCardContainer.classList.add('hidden');
+      formVaultCard.classList.remove('hidden');
+      playHeroLockAnimation(false);
+    }
+
+    function triggerBoundingBoxCelebrationSnap() {
+      selectionBox.classList.remove('pulse-snap');
+      vectorCursor.classList.remove('clicking');
+      void selectionBox.offsetWidth;
+      selectionBox.classList.add('pulse-snap');
+      vectorCursor.classList.add('clicking');
+
+      const boxRect = selectionBox.getBoundingClientRect();
+      triggerCelebrationSparkles(boxRect.left + boxRect.width / 2, boxRect.top + boxRect.height / 2);
+    }
+
+    // Form Submit -> Generates Personalized Message Card (Step 2)
+    resolutionForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      formErrorBox.classList.add('hidden');
+
+      const name = document.getElementById('firstNameInput').value.trim();
+      const resolution = document.getElementById('resolutionInput').value.trim();
+
+      if (!name || !resolution) {
+        formErrorBox.textContent = 'Please enter your first name and what you are locking in for 2027.';
+        formErrorBox.classList.remove('hidden');
+        return;
+      }
+
+      submitLockBtn.disabled = true;
+      submitBtnLabel.innerHTML = `
+        <svg class="animate-spin h-4 w-4 text-sky-200 inline mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+        </svg>
+        Locking In Your 2027 Message...
+      `;
+
+      triggerBoundingBoxCelebrationSnap();
+
+      const aiReply = await generatePersonalized2027Plan(name, selectedPillar, resolution);
+
+      activeVaultSession = {
+        name,
+        pillar: selectedPillar,
+        resolution,
+        personalizedMessage: aiReply.personalizedMessage,
+        weekOneMove: aiReply.weekOneMove,
+        motivationalQuote: aiReply.motivationalQuote
+      };
+
+      document.getElementById('previewPillarTag').textContent = selectedPillar;
+      document.getElementById('personalGreetingHeading').textContent = `Happy New Year, ${name}.`;
+      document.getElementById('previewUserResolution').textContent = `"${resolution}"`;
+      document.getElementById('previewMessage').textContent = aiReply.personalizedMessage;
+      document.getElementById('previewWeekOneMove').textContent = aiReply.weekOneMove;
+
+      const cleanQuote = aiReply.motivationalQuote.replace(/^[“"']+|[”"']+$/g, '').trim();
+      latestGeneratedCardCopy =
+`Happy New Year, ${name}! — 2027 Locked In
+────────────────────────
+Your 2027 Vault Entry (${selectedPillar}):
+"${resolution}"
+
+${aiReply.personalizedMessage}
+
+⚡ January Week 1 Lock-In Move:
+${aiReply.weekOneMove}
+
+✨ 2027 Quote:
+"${cleanQuote}"
+
+ROCK YOUR 2027!`;
+
+      formVaultCard.classList.add('hidden');
+      messageCardContainer.classList.remove('hidden');
+
+      const cardRect = messageCardContainer.getBoundingClientRect();
+      triggerCelebrationSparkles(
+        cardRect.left + cardRect.width * 0.5,
+        Math.max(140, cardRect.top + 80)
+      );
+
+      submitLockBtn.disabled = false;
+      submitBtnLabel.textContent = 'Lock In My 2027 Resolution →';
+    });
+
+    // Step 2 & Step 3 Button Listeners
+    document.getElementById('launchFinaleBtn').addEventListener('click', openFinaleScreen);
+    document.getElementById('replayFinaleBtn').addEventListener('click', playFinaleChoreography);
+    document.getElementById('backToMessageBtn').addEventListener('click', closeFinaleScreen);
+    document.getElementById('lockAnotherFromFinaleBtn').addEventListener('click', resetToDropBoxForm);
+    document.getElementById('startOverFromCardBtn').addEventListener('click', resetToDropBoxForm);
+
+    document.getElementById('copyCardBtn').addEventListener('click', () => {
+      if (copyTextToClipboard(latestGeneratedCardCopy)) {
+        const label = document.getElementById('copyCardBtnText');
+        label.textContent = 'Copied ✓';
+        showToast('Your personalized 2027 note was copied!');
+        setTimeout(() => {
+          label.textContent = 'Copy Note';
+        }, 2200);
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !finaleScreenModal.classList.contains('hidden')) {
+        closeFinaleScreen();
+      }
+    });
+
+    // ============================================================================
+    // 7. INITIALIZE ON WINDOW LOAD
+    // ============================================================================
+    window.onload = function () {
+      initBokehParticles();
+      renderBokehLoop();
+      playHeroLockAnimation(false);
+    };
+  </script>
+</body>
+</html>
